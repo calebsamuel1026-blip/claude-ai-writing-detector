@@ -30,6 +30,23 @@ class LintTest(unittest.TestCase):
                 file.write_text(draft, encoding="utf8")
             self.assertIn("1 of 2 failed", self.check_cli(1, *files))
 
+    def test_financial_nouns(self):
+        for text in ("Net leverage fell to 2x.", "The fund reduced leverage.",
+                     "Gross leverage was flat.", "Leverage stood at 5x.",
+                     "The issuer had leverage of 12.5x.", "Our leverage ratios changed.",
+                     "We use robust standard errors."):
+            with self.subTest(text=text):
+                self.check_cli(0, text=text)
+
+    def test_financial_terms_do_not_hide_sales_language(self):
+        for text in ("Leverage our network.", "We leverage assets.",
+                     "Our firm leverages data.", "Leveraging these insights works.",
+                     "We leverage rational thinking.", "We offer robust solutions.",
+                     "Net leverage fell. We leverage automation.",
+                     "Robust standard errors support our robust tools."):
+            with self.subTest(text=text):
+                self.check_cli(1, text=text)
+
     def test_help(self):
         self.assertIn("Usage", self.check_cli(0, "--help"))
 

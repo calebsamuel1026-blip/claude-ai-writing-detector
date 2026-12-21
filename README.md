@@ -54,3 +54,5 @@ Add this entry under repos in .pre-commit-config.yaml. Replace PIN with a review
 ## Contribute a regression case
 
 Run `python -I test_cli.py` from the checkout. For a missed phrase or false alarm, include a minimal invented example and a near match that should pass. State the intended genre and expected rule. Leave out customer drafts and personal details. Keep related tests and changes together in one pull request.
+
+See [the regression benchmark](BENCHMARK.md) for reproducible phrase checks and literal-use false alarms.

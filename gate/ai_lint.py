@@ -15,7 +15,7 @@ RULES = [
     ("not X but Y", re.compile(r"\bnot (?:just |only |simply )?[\w' ]{1,30},? but\b|\bit'?s not just\b|\bisn't just\b", re.I)),
     ("stock opener", re.compile(r"hope this (?:email |message )?finds you|i wanted to reach out|just reaching out|let'?s dive in|whether you'?re|ready to (?:take|level|ace)|in this fast[- ]paced", re.I)),
     ("AI vocabulary", re.compile(r"\b(?:%s)\b" % WORDS, re.I)),
-    ("leverage as verb", re.compile(r"\bleverag(?:e|es|ing)\b(?! ratio| buyout)", re.I)),
+    ("leverage as verb", re.compile(r"\bleverag(?:e|es|ing)\b(?! buyout\b)", re.I)),
     ("navigate (figurative)", re.compile(r"\bnavigat(?:e|ing) (?:the|your|this|recruiting|the process)\b", re.I)),
     # short noun-ish lists: "content, structure and delivery" (items of 1-2 plain words)
     ("rule of three", re.compile(r"(?m)(?<![\w'])(?!(?:I|I'm|I'd|and|or|but|if|reply)\b)[A-Za-z-]+(?:[ ][A-Za-z-]+)?, (?!(?:I|I'm|I'd|and|or|but|if|reply)\b)[A-Za-z-]+(?:[ ][A-Za-z-]+)?,? (?:and|or) [A-Za-z-]+(?:[ ][A-Za-z-]+)?(?!,)[.;!?]?(?=\s|$)")),
@@ -52,6 +52,21 @@ def body_of(text):
         out.append(ln)
     return "\n".join(out)
 
+def literal_finance_use(rule, match):
+    """Exempt only the matched token, never the rest of the draft."""
+    text = match.string
+    after = text[match.end():match.end() + 64]
+    if rule == "AI vocabulary" and match[0].lower() == "robust":
+        return bool(re.match(r"[ \t]+standard[ \t]+errors?\b", after, re.I))
+    if rule != "leverage as verb" or match[0].lower() != "leverage":
+        return False
+    before = text[max(0, match.start()-64):match.start()]
+    return bool(
+        re.search(r"\b(?:net|gross|financial|operating|total|reduced|increased|lowered|cut)[ \t]+$", before, re.I)
+        or re.match(r"[ \t]+(?:ratios?|fell|rose|declined|increased|decreased|stood|remained|was|is|(?:of|at)[ \t]+\d+(?:\.\d+)?x?)\b", after, re.I)
+    )
+
+
 def lint(text):
     t = body_of(text)
     hits = []
@@ -59,6 +74,8 @@ def lint(text):
         if rx is None:
             continue
         for m in rx.finditer(t):
+            if literal_finance_use(name, m):
+                continue
             s = t[max(0, m.start() - 25): m.end() + 25].replace("\n", " ")
             hits.append((name, s.strip()))
     if PHRASES is not None:
