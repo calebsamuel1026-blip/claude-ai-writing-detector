@@ -27,3 +27,30 @@ A Claude Code subagent and a small Python lint that block copy and design that r
 
 ## License
 MIT
+
+## Install the command
+
+From a checkout, use Python 3.9+ in a virtual environment.
+
+```sh
+python -m pip install .
+echo "I sent the model on Friday." | claude-writing-lint
+```
+
+No API key or model is required. The command runs locally. Exit 0 means clean, 1 means findings and 2 means a missing input or corpus. Findings include text snippets. Avoid running on private drafts in public CI logs.
+
+## Use with pre-commit
+
+Add this entry under repos in .pre-commit-config.yaml. Replace PIN with a reviewed commit SHA containing the hook. Limit files to the drafts you want reviewed.
+
+```yaml
+- repo: https://github.com/calebsamuel1026-blip/claude-ai-writing-detector
+  rev: PIN
+  hooks:
+    - id: claude-writing-lint
+      files: ^drafts/.*\.(md|txt)$
+```
+
+## Contribute a regression case
+
+Run `python -I test_cli.py` from the checkout. For a missed phrase or false alarm, include a minimal invented example and a near match that should pass. State the intended genre and expected rule. Leave out customer drafts and personal details. Keep related tests and changes together in one pull request.

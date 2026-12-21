@@ -1,0 +1,6 @@
+- id: claude-writing-lint
+  name: Review writing style
+  entry: claude-writing-lint
+  language: python
+  files: '\.(md|txt)$'
+  require_serial: true

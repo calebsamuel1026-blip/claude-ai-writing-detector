@@ -97,5 +97,19 @@ def main(paths):
     print(f"\n{bad} of {len(paths)} failed")
     return 1 if bad else 0
 
+def cli():
+    paths = sys.argv[1:] or ["-"]
+    if paths == ["--help"]:
+        print("Usage: claude-writing-lint [FILE ...] (default: stdin). Exit 0 clean, 1 findings, 2 input error.")
+        return 0
+    if PHRASES is None:
+        print("Missing corpus/ai-phrases.txt. Restore the corpus before linting.", file=sys.stderr)
+        return 2
+    try:
+        return main(paths)
+    except OSError as err:
+        print(err, file=sys.stderr)
+        return 2
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:] or ["-"]))
+    sys.exit(cli())

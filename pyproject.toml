@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claude-writing-lint"
+version = "0.1.0"
+description = "Local, deterministic style checks for drafts"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+
+[project.scripts]
+claude-writing-lint = "claude_writing_lint.ai_lint:cli"
+
+[tool.setuptools]
+packages = ["claude_writing_lint"]
+package-dir = {claude_writing_lint = "gate"}
+
+[tool.setuptools.package-data]
+claude_writing_lint = ["corpus/*.txt", "RUBRIC.md"]
